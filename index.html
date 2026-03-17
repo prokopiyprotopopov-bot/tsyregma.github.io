@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <!-- Yandex Games SDK (Must be at the very top for IT status) -->
+  <script>
+    (function () {
+      function loadSDK(src) {
+        return new Promise((resolve) => {
+          const script = document.createElement('script');
+          script.src = src;
+          script.crossOrigin = 'anonymous';
+          script.onload = () => resolve(true);
+          script.onerror = () => resolve(false);
+          document.head.appendChild(script);
+        });
+      }
+
+      window.yandexReady = (async function () {
+        const success = await loadSDK('/sdk.js');
+
+        if (success && typeof YaGames !== 'undefined') {
+          try {
+            const ysdk = await YaGames.init();
+            window.ysdk = ysdk;
+            console.log('Yandex SDK: Initialized OK');
+            window.dispatchEvent(new CustomEvent('ysdkinit', { detail: ysdk }));
+            return ysdk;
+          } catch (e) {
+            console.error('Yandex SDK: Init error', e);
+          }
+        }
+
+        console.warn('Yandex SDK: Not available (Mock mode)');
+        window.dispatchEvent(new CustomEvent('ysdkinit', { detail: null }));
+        return null;
+      })();
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Snake Rush x100</title>
+</head>
+
+<body oncontextmenu="return false;">
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>
